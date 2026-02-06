@@ -1,11 +1,14 @@
 import { createTheme } from "@mui/material/styles";
 
-export const getTheme = (mode) =>
-  createTheme({
+const buildTheme = (currentMode) => {
+  return createTheme({
     palette: {
-      mode: mode,
+      mode: currentMode,
       primary: {
         main: "#c00000",
       },
     },
   });
+};
+
+export { buildTheme as getTheme };

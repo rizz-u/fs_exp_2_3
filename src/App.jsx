@@ -1,71 +1,83 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Box, Toolbar } from "@mui/material";
 
-import Navbar from "./components/Navbar";
-import Sidebar from "./components/Sidebar";
-import Dashboard from "./pages/Dashboard";
-import Users from "./pages/Users";
-import Reports from "./pages/Reports";
-import Login from "./pages/Login";
+import TopNavbar from "./components/Navbar";
+import SideMenu from "./components/Sidebar";
+
+import HomePage from "./pages/Dashboard";
+import UserPage from "./pages/Users";
+import ReportPage from "./pages/Reports";
+import LoginPage from "./pages/Login";
+
 import { drawerWidth } from "./layout/constants";
-import ProtectedRoute from "./auth/ProtectedRoute";
+import SecureRoute from "./auth/ProtectedRoute";
 import { useAuth } from "./auth/AuthContext";
 
-export default function App({ mode, setMode }) {
-  const { user } = useAuth();
+const App = ({ mode, setMode }) => {
+  const auth = useAuth();
+
+  const renderProtectedLayout = () => {
+    return (
+      <Box sx={{ display: "flex" }}>
+        <TopNavbar mode={mode} setMode={setMode} />
+        <SideMenu />
+
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            padding: 3,
+            marginLeft: { xs: 0, sm: `${drawerWidth}px` },
+          }}
+        >
+          <Toolbar />
+
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <SecureRoute>
+                  <HomePage />
+                </SecureRoute>
+              }
+            />
+
+            <Route
+              path="/users"
+              element={
+                <SecureRoute>
+                  <UserPage />
+                </SecureRoute>
+              }
+            />
+
+            <Route
+              path="/reports"
+              element={
+                <SecureRoute>
+                  <ReportPage />
+                </SecureRoute>
+              }
+            />
+          </Routes>
+        </Box>
+      </Box>
+    );
+  };
+
+  const renderLoginLayout = () => {
+    return (
+      <Routes>
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    );
+  };
 
   return (
-    <BrowserRouter>
-      {user ? (
-        <Box sx={{ display: "flex" }}>
-          <Navbar mode={mode} setMode={setMode} />
-          <Sidebar />
-
-          {/* Main content */}
-          <Box
-            component="main"
-            sx={{
-              flexGrow: 1,
-              p: 3,
-              ml: { xs: 0, sm: `${drawerWidth}px` },
-            }}
-          >
-            {/* Spacer for AppBar */}
-            <Toolbar />
-
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/users"
-                element={
-                  <ProtectedRoute>
-                    <Users />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/reports"
-                element={
-                  <ProtectedRoute>
-                    <Reports />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </Box>
-        </Box>
-      ) : (
-        <Routes>
-          <Route path="*" element={<Login />} />
-        </Routes>
-      )}
-    </BrowserRouter>
+    <Router>
+      {auth.user ? renderProtectedLayout() : renderLoginLayout()}
+    </Router>
   );
-}
+};
+
+export default App;

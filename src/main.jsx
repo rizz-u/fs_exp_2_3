@@ -1,26 +1,33 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
+import React, { StrictMode, useState } from "react";
+import { createRoot } from "react-dom/client";
+
 import { ThemeProvider, CssBaseline } from "@mui/material";
-import { useState } from "react";
+
+import App from "./App";
 import { getTheme } from "./theme";
 import { AuthProvider } from "./auth/AuthContext";
 
-function Root() {
-  const [mode, setMode] = useState("light");
+const RootComponent = () => {
+  const [themeMode, setThemeMode] = useState("light");
+
+  const theme = getTheme(themeMode);
 
   return (
-    <ThemeProvider theme={getTheme(mode)}>
+    <ThemeProvider theme={theme}>
       <CssBaseline />
+
       <AuthProvider>
-        <App mode={mode} setMode={setMode} />
+        <App mode={themeMode} setMode={setThemeMode} />
       </AuthProvider>
     </ThemeProvider>
   );
-}
+};
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <Root />
-  </React.StrictMode>
+const container = document.getElementById("root");
+const root = createRoot(container);
+
+root.render(
+  <StrictMode>
+    <RootComponent />
+  </StrictMode>
 );
